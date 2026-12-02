@@ -1,0 +1,83 @@
+spring:
+  application:
+    name: value-odisha-api
+  config:
+    # Local secrets live in an untracked .env file (see .env.example).
+    import: optional:file:./.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/value_odisha?useUnicode=true&characterEncoding=utf8&connectionTimeZone=UTC&sslMode=PREFERRED}
+    username: ${DB_USER:value_odisha_app}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+
+server:
+  port: ${PORT:8080}
+  servlet:
+    context-path: /api
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+  tomcat:
+    max-http-form-post-size: 1MB
+  max-http-request-header-size: 16KB
+  shutdown: graceful
+
+app:
+  # Public URL of this API, used to build absolute media links.
+  public-base-url: ${PUBLIC_BASE_URL:http://localhost:8080}
+  security:
+    # REQUIRED: at least 32 random bytes (base64 or plain). Never commit it.
+    jwt-secret: ${JWT_SECRET:}
+    issuer: value-odisha-api
+    access-ttl: 15m
+    refresh-ttl: 7d
+    # Set true whenever the site is served over HTTPS (always in production).
+    cookie-secure: ${COOKIE_SECURE:false}
+    max-failed-attempts: 5
+    lock-duration: 15m
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200,http://localhost:4300}
+  storage:
+    dir: ${STORAGE_DIR:./storage}
+  bootstrap:
+    # Used once, only when the users table is empty.
+    admin-username: ${ADMIN_USERNAME:}
+    admin-password: ${ADMIN_PASSWORD:}
+    admin-name: ${ADMIN_NAME:Administrator}
+  whatsapp:
+    enabled: ${WHATSAPP_ENABLED:false}
+    phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
+    access-token: ${WHATSAPP_ACCESS_TOKEN:}
+    api-version: v20.0
+    alert-template: ${WHATSAPP_ALERT_TEMPLATE:}
+    language-code: ${WHATSAPP_LANGUAGE:en}
+
+management:
+  endpoints:
+    enabled-by-default: false
+
+logging:
+  level:
+    root: INFO
+    com.valueodisha: INFO
